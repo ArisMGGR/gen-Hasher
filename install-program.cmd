@@ -23,7 +23,7 @@ if not defined INSTALLER (
 
 rem Windows Installer refuses to install over the same version (error 1638), so remove any installed Hasher first.
 rem Its saved settings are kept: they live in the registry, not in the install folder.
-powershell -NoProfile -Command "Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object DisplayName -eq 'Hasher' | ForEach-Object { Write-Host ('Removing the installed Hasher ' + $_.DisplayVersion + ' ...'); $p = Start-Process msiexec.exe -ArgumentList '/x', $_.PSChildName, '/qn', '/norestart' -Wait -PassThru; if ($p.ExitCode) { exit $p.ExitCode } }"
+powershell -NoProfile -Command "Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq 'Hasher' -and $_.Publisher -eq 'Hasher' -and $_.PSChildName -match '^\{[0-9A-Fa-f-]{36}\}$' } | ForEach-Object { Write-Host ('Removing the installed Hasher ' + $_.DisplayVersion + ' ...'); $p = Start-Process msiexec.exe -ArgumentList '/x', $_.PSChildName, '/qn', '/norestart' -Wait -PassThru; if ($p.ExitCode) { exit $p.ExitCode } }"
 if errorlevel 1 (
     echo.
     echo Removing the installed Hasher failed with error %errorlevel%. Uninstall it from Settings, Apps, then try again.

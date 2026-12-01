@@ -12,6 +12,7 @@ replay_pid*.log
 tests/FINDINGS.md
 tests/LOG.md
 tests/VERIFY.md
+tests/PASSES.md
 
 # Claude Code per-user settings
 .claude/settings.local.json
