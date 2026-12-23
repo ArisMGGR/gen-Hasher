@@ -5,7 +5,7 @@ setlocal
 cd /d "%~dp0"
 
 powershell -NoProfile -ExecutionPolicy Bypass -File build-installer.ps1
-if errorlevel 1 (
+if %errorlevel% neq 0 (
     echo.
     echo Building the installer failed; see the messages above.
     pause
@@ -23,8 +23,9 @@ if not defined INSTALLER (
 
 rem Windows Installer refuses to install over the same version (error 1638), so remove any installed Hasher first.
 rem Its saved settings are kept: they live in the registry, not in the install folder.
-powershell -NoProfile -Command "Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq 'Hasher' -and $_.Publisher -eq 'Hasher' -and $_.PSChildName -match '^\{[0-9A-Fa-f-]{36}\}$' } | ForEach-Object { Write-Host ('Removing the installed Hasher ' + $_.DisplayVersion + ' ...'); $p = Start-Process msiexec.exe -ArgumentList '/x', $_.PSChildName, '/qn', '/norestart' -Wait -PassThru; if ($p.ExitCode) { exit $p.ExitCode } }"
-if errorlevel 1 (
+rem Exit code 3010, here and from the installer, means success with a restart still needed.
+powershell -NoProfile -Command "Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq 'Hasher' -and $_.Publisher -eq 'Hasher' -and $_.PSChildName -match '^\{[0-9A-Fa-f-]{36}\}$' } | ForEach-Object { Write-Host ('Removing the installed Hasher ' + $_.DisplayVersion + ' ...'); $p = Start-Process msiexec.exe -ArgumentList '/x', $_.PSChildName, '/qn', '/norestart' -Wait -PassThru; if ($p.ExitCode -eq 3010) { Write-Host 'Windows needs a restart to finish removing it.' } elseif ($p.ExitCode) { exit $p.ExitCode } }"
+if %errorlevel% neq 0 (
     echo.
     echo Removing the installed Hasher failed with error %errorlevel%. Uninstall it from Settings, Apps, then try again.
     pause
@@ -34,7 +35,9 @@ if errorlevel 1 (
 echo.
 echo Running %INSTALLER% ...
 start "" /wait "%INSTALLER%"
-if errorlevel 1 (
+if %errorlevel% equ 3010 (
+    echo Windows needs a restart to finish the installation.
+) else if %errorlevel% neq 0 (
     echo.
     echo The installer failed with error %errorlevel%.
     pause

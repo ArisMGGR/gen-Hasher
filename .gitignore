@@ -4,15 +4,13 @@ target/
 # Written to the project root by maven-shade-plugin if createDependencyReducedPom is turned back on
 dependency-reduced-pom.xml
 
-# JVM crash logs (contain environment variables and local paths)
+# JVM crash logs and heap dumps (contain environment variables, local paths and memory contents)
 hs_err_pid*.log
 replay_pid*.log
+*.hprof
 
-# Audit report, plus the fix log and verification report that refer to it
-tests/FINDINGS.md
-tests/LOG.md
-tests/VERIFY.md
-tests/PASSES.md
+# Local audit reports (the real tests are in src/test/)
+/tests/
 
 # Claude Code per-user settings
 .claude/settings.local.json

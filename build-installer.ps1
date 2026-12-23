@@ -1,7 +1,7 @@
 # Builds the Windows installer: target\installer\Hasher-<version>.exe
 # Needs JDK 21+ (for jpackage), Maven and WiX Toolset 3 on PATH.
 $ErrorActionPreference = 'Stop'
-Set-Location $PSScriptRoot
+Set-Location -LiteralPath $PSScriptRoot
 
 # The app version comes from pom.xml, so there is one place to bump it.
 $version = ([xml](Get-Content pom.xml -Raw)).project.version
